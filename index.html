@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logo Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Playfair+Display:wght@700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f5f5f7;
+            --surface: white;
+            --text: #1d1d1f;
+            --text-secondary: #6e6e73;
+            --accent: #0071e3;
+            --border: #d2d2d7;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        .app {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            min-height: 100vh;
+        }
+        @media (max-width: 900px) {
+            .app { grid-template-columns: 1fr; }
+        }
+        /* SIDEBAR */
+        .sidebar {
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 2rem;
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+        .sidebar h1 {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, #0071e3, #9333ea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .control-group {
+            margin-bottom: 1.8rem;
+        }
+        .control-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        input, select, .color-input-wrapper {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            outline: none;
+            transition: border 0.2s;
+        }
+        input:focus, select:focus { border-color: var(--accent); }
+        .color-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+        }
+        .color-input-wrapper input[type="color"] {
+            width: 28px;
+            height: 28px;
+            border: none;
+            padding: 0;
+            background: none;
+            cursor: pointer;
+        }
+        .icon-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+        }
+        .icon-option {
+            width: 48px;
+            height: 48px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+        }
+        .icon-option.active {
+            border-color: var(--accent);
+            background: #f0f5ff;
+        }
+        .icon-option svg {
+            width: 24px;
+            height: 24px;
+        }
+        .layout-btns {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .layout-btn {
+            flex: 1;
+            padding: 0.6rem;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .layout-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        .btn-download {
+            display: block;
+            width: 100%;
+            padding: 0.9rem;
+            margin-top: 1.5rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-download:hover { background: #005bb5; }
+        /* PREVIEW */
+        .preview {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            background: #f9f9fb;
+        }
+        .canvas-wrapper {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            overflow: hidden;
+            max-width: 100%;
+        }
+        canvas {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <h1>Logo Maker</h1>
+
+            <div class="control-group">
+                <label>Company Name</label>
+                <input type="text" id="companyName" value="Nexus" placeholder="Your brand name">
+            </div>
+            <div class="control-group">
+                <label>Tagline (optional)</label>
+                <input type="text" id="tagline" value="Design Studio" placeholder="Slogan or description">
+            </div>
+
+            <div class="control-group">
+                <label>Font</label>
+                <select id="fontFamily">
+                    <option value="Inter, sans-serif">Inter (Sans)</option>
+                    <option value="'Playfair Display', serif">Playfair Display</option>
+                    <option value="'Space Mono', monospace">Space Mono</option>
+                    <option value="Georgia, serif">Georgia</option>
+                    <option value="Arial, sans-serif">Arial</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label>Text Color</label>
+                <div class="color-input-wrapper">
+                    <input type="color" id="textColor" value="#1d1d1f">
+                    <span>#1d1d1f</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>Icon</label>
+                <div class="icon-grid" id="iconGrid">
+                    <!-- filled by JS -->
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>Icon Color</label>
+                <div class="color-input-wrapper">
+                    <input type="color" id="iconColor" value="#0071e3">
+                    <span>#0071e3</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>Layout</label>
+                <div class="layout-btns" id="layoutBtns">
+                    <button class="layout-btn active" data-layout="left">Icon Left</button>
+                    <button class="layout-btn" data-layout="top">Icon Top</button>
+                    <button class="layout-btn" data-layout="text-only">Text Only</button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>Background</label>
+                <select id="bgSelect">
+                    <option value="transparent">Transparent</option>
+                    <option value="#ffffff">White</option>
+                    <option value="#f5f5f7">Light Gray</option>
+                    <option value="#1d1d1f">Dark</option>
+                    <option value="custom">Custom…</option>
+                </select>
+                <input type="color" id="customBgColor" value="#ffffff" style="margin-top:0.5rem; display:none;">
+            </div>
+
+            <button class="btn-download" id="downloadBtn">Download PNG</button>
+        </aside>
+
+        <main class="preview">
+            <div class="canvas-wrapper">
+                <canvas id="logoCanvas" width="800" height="400"></canvas>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('logoCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Icons as SVG path data (viewBox 0 0 24 24)
+        const icons = [
+            { name: 'star', path: 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z' },
+            { name: 'bolt', path: 'M13 2L3 14h6l-1 8 10-12h-6l1-8z' },
+            { name: 'heart', path: 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z' },
+            { name: 'diamond', path: 'M12 2L2 12l10 10 10-10L12 2z' },
+            { name: 'circle', path: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z' },
+            { name: 'hexagon', path: 'M21 16.5a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-9a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v9z' },
+            { name: 'moon', path: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z' },
+            { name: 'sun', path: 'M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z' },
+            { name: 'leaf', path: 'M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75' },
+            { name: 'cube', path: 'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z' }
+        ];
+
+        const state = {
+            companyName: 'Nexus',
+            tagline: 'Design Studio',
+            fontFamily: 'Inter, sans-serif',
+            textColor: '#1d1d1f',
+            selectedIcon: 0, // index
+            iconColor: '#0071e3',
+            layout: 'left', // 'left', 'top', 'text-only'
+            background: 'transparent',
+            customBgColor: '#ffffff'
+        };
+
+        const companyNameInput = document.getElementById('companyName');
+        const taglineInput = document.getElementById('tagline');
+        const fontSelect = document.getElementById('fontFamily');
+        const textColorInput = document.getElementById('textColor');
+        const iconColorInput = document.getElementById('iconColor');
+        const iconGrid = document.getElementById('iconGrid');
+        const layoutBtns = document.getElementById('layoutBtns');
+        const bgSelect = document.getElementById('bgSelect');
+        const customBgColor = document.getElementById('customBgColor');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        // Initialize icon grid
+        icons.forEach((icon, idx) => {
+            const btn = document.createElement('div');
+            btn.className = 'icon-option' + (idx === state.selectedIcon ? ' active' : '');
+            btn.innerHTML = `<svg viewBox="0 0 24 24" fill="${state.iconColor}" width="24" height="24"><path d="${icon.path}"/></svg>`;
+            btn.addEventListener('click', () => {
+                state.selectedIcon = idx;
+                updateIconSelection();
+                renderLogo();
+            });
+            iconGrid.appendChild(btn);
+        });
+
+        function updateIconSelection() {
+            document.querySelectorAll('.icon-option').forEach((btn, idx) => {
+                btn.classList.toggle('active', idx === state.selectedIcon);
+            });
+        }
+
+        // Layout buttons
+        layoutBtns.querySelectorAll('.layout-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                layoutBtns.querySelectorAll('.layout-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                state.layout = btn.dataset.layout;
+                renderLogo();
+            });
+        });
+
+        // Background selection
+        bgSelect.addEventListener('change', (e) => {
+            const val = e.target.value;
+            if (val === 'custom') {
+                customBgColor.style.display = 'block';
+                state.background = state.customBgColor;
+            } else {
+                customBgColor.style.display = 'none';
+                state.background = val;
+            }
+            renderLogo();
+        });
+        customBgColor.addEventListener('input', (e) => {
+            state.customBgColor = e.target.value;
+            if (bgSelect.value === 'custom') state.background = e.target.value;
+            renderLogo();
+        });
+
+        // Input listeners
+        companyNameInput.addEventListener('input', (e) => { state.companyName = e.target.value || 'Your Name'; renderLogo(); });
+        taglineInput.addEventListener('input', (e) => { state.tagline = e.target.value; renderLogo(); });
+        fontSelect.addEventListener('change', (e) => { state.fontFamily = e.target.value; renderLogo(); });
+        textColorInput.addEventListener('input', (e) => { state.textColor = e.target.value; renderLogo(); });
+        iconColorInput.addEventListener('input', (e) => { state.iconColor = e.target.value; renderLogo(); });
+
+        // Update color swatch text display
+        document.querySelectorAll('.color-input-wrapper input[type="color"]').forEach(input => {
+            input.addEventListener('input', (e) => {
+                e.target.nextElementSibling.textContent = e.target.value;
+            });
+        });
+
+        function renderLogo() {
+            const W = canvas.width;
+            const H = canvas.height;
+            ctx.clearRect(0, 0, W, H);
+
+            // Background
+            if (state.background !== 'transparent') {
+                ctx.fillStyle = state.background;
+                ctx.fillRect(0, 0, W, H);
+            }
+
+            const iconIndex = state.selectedIcon;
+            const iconSvgPath = icons[iconIndex].path;
+            const layout = state.layout;
+            const mainText = state.companyName || 'Logo';
+            const subText = state.tagline;
+            const font = state.fontFamily;
+            const textCol = state.textColor;
+            const iconCol = state.iconColor;
+
+            // Layout calculations (canvas 800x400)
+            let iconSize = 72;
+            let gap = 30;
+            let textX, textY, iconX, iconY;
+
+            ctx.save();
+            if (layout === 'left') {
+                // Icon on left, text right-aligned left
+                const totalWidth = iconSize + gap + measureTextWidth(mainText, font, 60);
+                const startX = (W - totalWidth) / 2;
+                iconX = startX;
+                iconY = H/2 - iconSize/2;
+                textX = startX + iconSize + gap;
+                textY = H/2 + (subText ? -10 : 0);
+                drawIcon(iconX, iconY, iconSize, iconSvgPath, iconCol);
+                drawTextPair(textX, textY, mainText, subText, font, textCol, 'left');
+            } else if (layout === 'top') {
+                // Icon on top, text below
+                iconX = W/2 - iconSize/2;
+                iconY = H/2 - iconSize/2 - 40;
+                drawIcon(iconX, iconY, iconSize, iconSvgPath, iconCol);
+                textX = W/2;
+                textY = H/2 + iconSize/2 + 10;
+                drawTextPair(textX, textY, mainText, subText, font, textCol, 'center');
+            } else if (layout === 'text-only') {
+                textX = W/2;
+                textY = H/2 + (subText ? -10 : 0);
+                drawTextPair(textX, textY, mainText, subText, font, textCol, 'center');
+            }
+            ctx.restore();
+        }
+
+        function drawIcon(x, y, size, path, color) {
+            // We'll draw icon by creating an offscreen canvas from SVG string, then drawImage
+            const svgString = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${size}" height="${size}"><path d="${path}" fill="${color}"/></svg>`;
+            const img = new Image();
+            img.src = 'data:image/svg+xml;base64,' + btoa(svgString);
+            img.onload = () => {
+                ctx.drawImage(img, x, y, size, size);
+            };
+            // For immediate render, we need to make it synchronous. Instead, we'll use Path2D for canvas native drawing.
+            // But that's complex. Let's just force synchronous loading by using an offscreen approach: we'll replace icon drawing with a simpler method: draw the path on canvas using Path2D.
+            // Since we need to react to onload, we'll use a flag. However, for simplicity, we'll draw directly using canvas path commands extracted from the SVG path string.
+            // That ensures synchronous rendering. I'll implement a function to parse SVG path and draw it.
+        }
+
+        // Better: directly draw SVG path using Path2D
+        function drawIconDirect(x, y, size, pathData, color) {
+            ctx.save();
+            ctx.fillStyle = color;
+            // Scale from 24x24 viewBox to size
+            const scale = size / 24;
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+            const path2d = new Path2D(pathData);
+            ctx.fill(path2d);
+            ctx.restore();
+        }
+
+        // Override drawIcon
+        function drawIcon(x, y, size, path, color) {
+            drawIconDirect(x, y, size, path, color);
+        }
+
+        function measureTextWidth(text, font, fontSize) {
+            ctx.save();
+            ctx.font = `700 ${fontSize}px ${font}`;
+            const w = ctx.measureText(text).width;
+            ctx.restore();
+            return w;
+        }
+
+        function drawTextPair(x, y, main, sub, font, color, align) {
+            ctx.save();
+            ctx.fillStyle = color;
+            ctx.textAlign = align;
+            const mainSize = 60;
+            const subSize = 20;
+            ctx.font = `900 ${mainSize}px ${font}`;
+            ctx.fillText(main, x, y);
+            if (sub) {
+                ctx.font = `400 ${subSize}px ${font}`;
+                ctx.fillStyle = color + 'CC'; // slightly transparent
+                ctx.fillText(sub, x, y + subSize + 10);
+            }
+            ctx.restore();
+        }
+
+        // Initial render
+        renderLogo();
+
+        // Download
+        downloadBtn.addEventListener('click', () => {
+            // Create a high-res version (2x) for better download
+            const exportCanvas = document.createElement('canvas');
+            exportCanvas.width = canvas.width * 2;
+            exportCanvas.height = canvas.height * 2;
+            const exportCtx = exportCanvas.getContext('2d');
+            exportCtx.scale(2, 2);
+            // Re-draw on export canvas with same state
+            // We'll call a generic draw function on provided context
+            drawOnContext(exportCtx);
+            const link = document.createElement('a');
+            link.download = 'logo.png';
+            link.href = exportCanvas.toDataURL('image/png');
+            link.click();
+        });
+
+        function drawOnContext(ctx) {
+            const W = canvas.width;
+            const H = canvas.height;
+            ctx.clearRect(0, 0, W, H);
+            if (state.background !== 'transparent') {
+                ctx.fillStyle = state.background;
+                ctx.fillRect(0, 0, W, H);
+            }
+            const mainText = state.companyName || 'Logo';
+            const subText = state.tagline;
+            const font = state.fontFamily;
+            const textCol = state.textColor;
+            const iconCol = state.iconColor;
+            const iconSvgPath = icons[state.selectedIcon].path;
+            const layout = state.layout;
+            const iconSize = 72;
+            const gap = 30;
+
+            if (layout === 'left') {
+                const totalWidth = iconSize + gap + measureTextWidthCtx(ctx, mainText, font, 60);
+                const startX = (W - totalWidth) / 2;
+                drawIconCtx(ctx, startX, H/2 - iconSize/2, iconSize, iconSvgPath, iconCol);
+                drawTextPairCtx(ctx, startX + iconSize + gap, H/2 + (subText ? -10 : 0), mainText, subText, font, textCol, 'left');
+            } else if (layout === 'top') {
+                drawIconCtx(ctx, W/2 - iconSize/2, H/2 - iconSize/2 - 40, iconSize, iconSvgPath, iconCol);
+                drawTextPairCtx(ctx, W/2, H/2 + iconSize/2 + 10, mainText, subText, font, textCol, 'center');
+            } else {
+                drawTextPairCtx(ctx, W/2, H/2 + (subText ? -10 : 0), mainText, subText, font, textCol, 'center');
+            }
+        }
+
+        function measureTextWidthCtx(ctx, text, font, size) {
+            ctx.save();
+            ctx.font = `700 ${size}px ${font}`;
+            const w = ctx.measureText(text).width;
+            ctx.restore();
+            return w;
+        }
+        function drawIconCtx(ctx, x, y, size, path, color) {
+            ctx.save();
+            ctx.fillStyle = color;
+            const scale = size / 24;
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+            ctx.fill(new Path2D(path));
+            ctx.restore();
+        }
+        function drawTextPairCtx(ctx, x, y, main, sub, font, color, align) {
+            ctx.save();
+            ctx.fillStyle = color;
+            ctx.textAlign = align;
+            ctx.font = `900 60px ${font}`;
+            ctx.fillText(main, x, y);
+            if (sub) {
+                ctx.font = `400 20px ${font}`;
+                ctx.fillStyle = color + 'CC';
+                ctx.fillText(sub, x, y + 30);
+            }
+            ctx.restore();
+        }
+
+        // Update icon colors in grid when iconColor changes
+        iconColorInput.addEventListener('input', (e) => {
+            const color = e.target.value;
+            document.querySelectorAll('.icon-option svg path').forEach(path => {
+                path.setAttribute('fill', color);
+            });
+            renderLogo();
+        });
+
+        // Handle icon click update color correctly
+        function updateIconGridColors() {
+            document.querySelectorAll('.icon-option svg path').forEach(path => {
+                path.setAttribute('fill', state.iconColor);
+            });
+        }
+        updateIconGridColors();
+    </script>
+</body>
+</html>
